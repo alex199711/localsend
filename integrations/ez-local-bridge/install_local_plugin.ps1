@@ -17,8 +17,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $PluginSource 'plugin.json'))) {
 
 Push-Location $BridgeRoot
 try {
-    & $Python -c "import mcp; from ez_local_bridge.localsend import LocalBridge; print('EZ Local Bridge imports OK')"
-    if ($LASTEXITCODE -ne 0) { throw 'Bridge dependencies are not importable.' }
+    & $Python -c "import tkinter; from mcp.server import MCPServer; from ez_local_bridge.localsend import LocalBridge; from ez_local_bridge.utils import safe_outbox_path; required = ['status', 'discover_devices', 'list_staged_files', 'preview_transfer', 'send_files', 'transfer_history']; missing = [name for name in required if not hasattr(LocalBridge, name)]; assert not missing, missing; print('EZ Local Bridge integration dependencies OK')"
+    if ($LASTEXITCODE -ne 0) { throw 'Bridge dependencies or required API methods are not available.' }
 }
 finally { Pop-Location }
 
@@ -42,7 +42,8 @@ else {
 }
 
 if (Test-Path -LiteralPath $PluginTarget) {
-    Remove-Item -LiteralPath $PluginTarget -Recurse -Force
+    $PluginBackup = $PluginTarget + '.bak_' + (Get-Date -Format 'yyyyMMdd_HHmmss')
+    Move-Item -LiteralPath $PluginTarget -Destination $PluginBackup
 }
 Copy-Item -LiteralPath $PluginSource -Destination $PluginTarget -Recurse -Force
 

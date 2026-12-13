@@ -132,6 +132,8 @@ def stage_file(
                 target.write(chunk)
                 digest.update(chunk)
                 copied += len(chunk)
+                if copied > max_bytes:
+                    raise ValueError(f"文件复制过程中超过单文件限制 {max_file_size_mb} MB")
             target.flush()
             os.fsync(target.fileno())
         after = source.stat()
