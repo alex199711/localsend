@@ -27,3 +27,5 @@ jobs:
           python -m json.tool .agents/plugins/marketplace.json > /dev/null
           python -m json.tool plugins/ez-local-send/plugin.json > /dev/null
           python -m json.tool plugins/ez-local-send/mcp.json > /dev/null
+          python -m json.tool plugins/ez-local-send/.codex-plugin/plugin.json > /dev/null
+          python -m json.tool plugins/ez-local-send/.mcp.json > /dev/null
