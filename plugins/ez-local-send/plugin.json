@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ez-local-send",
+  "version": "0.1.0",
+  "description": "Securely stage files and send them from ChatGPT Desktop through EZ Local Bridge and LocalSend to Windows or Android devices.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/alex199711/localsend/tree/ez-integration",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "EZ LocalSend",
+        "shortDescription": "Send files to nearby devices through LocalSend",
+        "longDescription": "A local desktop plugin for staged, previewed and explicitly approved file transfers from ChatGPT through EZ Local Bridge to LocalSend devices.",
+        "developerName": "Alex Huang",
+        "category": "Utilities",
+        "capabilities": ["Read", "Write"],
+        "defaultPrompt": [
+          "Send the selected file to my Android phone using EZ LocalSend.",
+          "Discover my nearby LocalSend devices and show transfer status."
+        ]
+      },
+      "onboardingSkill": "./skills/transfer/SKILL.md"
+    }
+  }
+}

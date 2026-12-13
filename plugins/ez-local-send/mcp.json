@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "ez-local-bridge": {
+      "type": "stdio",
+      "command": "C:\\Tools\\EZ_Local_Bridge_V1.0\\.venv\\Scripts\\python.exe",
+      "args": ["${PLUGIN_ROOT}/plugin_server.py"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

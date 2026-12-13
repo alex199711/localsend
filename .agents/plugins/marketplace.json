@@ -1,0 +1,20 @@
+{
+  "name": "alex-ez-maker",
+  "interface": {
+    "displayName": "Alex EZ Maker Plugins"
+  },
+  "plugins": [
+    {
+      "name": "ez-local-send",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ez-local-send"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Utilities"
+    }
+  ]
+}
