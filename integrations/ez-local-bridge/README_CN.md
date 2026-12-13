@@ -5,10 +5,10 @@
 ## 架构
 
 \`\`\`text
-ChatGPT Desktop / Codex local plugin
+ChatGPT Desktop local plugin
         │ MCP stdio
         ▼
-EZ LocalSend plugin_server.py
+plugin_server.py
         │ imports existing Bridge package
         ▼
 EZ Local Bridge (Windows)
@@ -21,28 +21,23 @@ LocalSend Android / Windows / other devices
 
 - Windows 10/11。
 - 已安装 \`C:\\Tools\\EZ_Local_Bridge_V1.0\`。
-- 现有 Bridge 的 \`.venv\\Scripts\\python.exe\` 可导入 \`mcp\`、\`ez_local_bridge\` 和依赖。
+- 现有 Bridge 的 \`.venv\\Scripts\\python.exe\` 可导入 \`mcp\`、\`MCPServer\` 和 \`ez_local_bridge\`。
 - Windows 和接收设备处于互通局域网。
 - LocalSend UDP 53317、TCP 53317，以及 Bridge callback TCP 53318 防火墙规则已按需配置。
-- 使用支持本地 MCP / 插件的 ChatGPT Desktop。Web 和手机端不能直接启动本机 stdio MCP 进程。
+- 使用支持本地 MCP 插件的 ChatGPT Desktop；插件中的 stdio 服务在本机启动，不适用于网页或移动端。
 
 ## 安装
 
-在仓库根目录运行 PowerShell：
+在仓库根目录运行：
 
 \`\`\`powershell
+git pull --ff-only origin ez-integration
 .\\integrations\\ez-local-bridge\\install_local_plugin.ps1
 \`\`\`
 
-脚本先检查 Bridge 解释器、依赖和插件文件，不会修改 Bridge 安装、证书、数据库或 LocalSend。若检测到 Codex CLI，会注册本地 marketplace 并安装插件；否则会通过 \`codex://\` 深链接打开本地插件详情页，由用户在 ChatGPT Desktop 中确认安装。
+安装脚本仅执行依赖导入检查、Python 语法检查和本地 marketplace 注册，不修改 Bridge、证书、数据库、防火墙或 LocalSend 安装，也不发送文件。
 
-也可以手动注册本地 marketplace：
-
-\`\`\`powershell
-codex plugin marketplace add C:\\Tools\\localsend-ez-integration
-codex plugin add ez-local-send@alex-ez-maker
-codex plugin list --json
-\`\`\`
+重启 ChatGPT Desktop，打开 Plugins > Personal / 本地 marketplace，找到并安装 EZ LocalSend。官方说明：本地 marketplace 由仓库内 \`.agents/plugins/marketplace.json\` 管理，安装后插件会复制到本地缓存；更新仓库文件后需要刷新/重启以重新加载。
 
 ## MCP 工具
 
@@ -55,30 +50,23 @@ codex plugin list --json
 - \`send_files\` — 再次核验预览 SHA-256，使用临时快照发送，并保留 Windows 原生确认框。
 - \`get_transfer_history\`
 
-## 测试顺序
+## 实机验收顺序
 
-1. 重启 ChatGPT Desktop，启用 EZ LocalSend 插件。
-2. 在新线程调用 \`bridge_status\`。
-3. 调用 \`discover_devices\`，确认设备别名、ID、IP、协议及验证状态。
-4. 使用无敏感内容的小文件，通过 \`pick_and_stage_files\` 导入。
-5. 预览目标设备和文件清单。
-6. 用户明确批准后再调用发送工具。
-7. 在 Windows 原生确认框选择确认。
-8. 在 Android/Windows 接收端核对文件存在及 SHA-256。
+1. 在 ChatGPT Desktop 的本地线程中启动 EZ LocalSend 插件。
+2. 调用 \`bridge_status\`，验证 MCP 握手和 Bridge 状态。
+3. 调用 \`discover_devices\`，检查 Android 设备 alias、device_id、IP、protocol、verified。
+4. 只有目标设备 \`protocol=https\` 且 \`verified=true\` 时才进入发送测试；HTTP 或未验证设备保持拒绝。
+5. 在 Windows Downloads 创建无敏感内容的测试文件。
+6. 调用 \`stage_local_file\`，确认文件名、大小、SHA-256。
+7. 调用 \`preview_transfer\`，确认目标设备和文件清单。
+8. 用户在对话中明确批准后调用 \`send_files\`。
+9. 用户在 Windows 原生确认框再次确认。
+10. 在 Android 接收端确认文件已出现，并比较 SHA-256。
 
-## 当前边界
+## 注意事项
 
-- ChatGPT Desktop 本地插件适用于本机 stdio MCP；它不会自动把 ChatGPT 会话附件转换成 Windows 文件路径。附件仍需先保存到电脑，再用文件选择器导入。
-- LocalSend 上传 API 成功不等于接收端最终落盘。接收端核对仍是必要验收步骤。
-- 插件通过 \`run_plugin_server.bat\` 调用既有 Bridge Python 虚拟环境。默认 Bridge 路径是 \`C:\\Tools\\EZ_Local_Bridge_V1.0\`；如安装在其他位置，修改插件 MCP 配置中的 \`EZLB_ROOT\`。
-- 不要同时运行另一个 EZ Local Bridge MCP 实例，否则可能占用 TCP 53318 回调端口。LocalSend 自身使用 TCP/UDP 53317。
-- 默认仅允许 HTTPS 且校验设备证书指纹；不自动开启明文 HTTP。
-- 本插件是个人本地集成，不代表 OpenAI 官方审核或发布。
-
-## 安全边界
-
-- ChatGPT 侧先预览，取得明确批准。
-- Windows 原生确认框作为第二道门禁。
-- 导入路径限制、文件大小限制、文件名检查和 SHA-256 校验。
-- 预览后文件发生变化则拒绝发送。
-- 不保存或上传本机客户端私钥、SQLite 数据库、日志或用户文件。
+- LocalBridge 在 MCP 进程首次调用工具时启动本地注册回调 HTTP listener。不要同时运行另一份 EZ Local Bridge MCP server，否则可能出现重复设备广播或回调端口冲突。
+- LocalSend TCP/UDP 使用 53317；Bridge callback 默认 53318。Bridge 若因端口占用自动改用其他端口，需按 \`bridge_status\` 输出诊断，不要盲目开放额外端口。
+- ChatGPT 对话附件不会自动变成 Windows 路径。先下载到本机，再用文件选择器或允许目录导入。
+- LocalSend 上传 API 成功不等于接收端最终落盘。最终验收必须检查 Android 接收端。
+- 默认拒绝明文 HTTP；不自动修改 \`allow_insecure_http\`。

@@ -3,10 +3,14 @@
   "mcpServers": {
     "ez-local-bridge": {
       "type": "stdio",
-      "command": "cmd.exe",
-      "args": ["/d", "/s", "/c", "call \"${PLUGIN_ROOT}\\run_plugin_server.bat\""],
+      "command": "C:\\Tools\\EZ_Local_Bridge_V1.0\\.venv\\Scripts\\python.exe",
+      "args": [
+        "${PLUGIN_ROOT}/plugin_server.py"
+      ],
       "cwd": "${PLUGIN_ROOT}",
-      "env": {"EZLB_ROOT": "C:\\Tools\\EZ_Local_Bridge_V1.0"}
+      "env": {
+        "EZLB_ROOT": "C:\\Tools\\EZ_Local_Bridge_V1.0"
+      }
     }
   }
 }

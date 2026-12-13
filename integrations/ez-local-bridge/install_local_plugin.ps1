@@ -10,36 +10,47 @@ if (-not (Test-Path -LiteralPath (Join-Path $BridgeRoot 'ez_local_bridge\localse
 }
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$PluginRoot = Join-Path $RepoRoot 'plugins\ez-local-send'
 $RequiredFiles = @(
-    'plugins\ez-local-send\plugin_server.py',
-    'plugins\ez-local-send\run_plugin_server.bat',
-    'plugins\ez-local-send\plugin.json',
-    'plugins\ez-local-send\mcp.json',
-    'plugins\ez-local-send\.codex-plugin\plugin.json',
-    'plugins\ez-local-send\.mcp.json',
-    '.agents\plugins\marketplace.json'
+    'plugin.json',
+    'mcp.json',
+    'plugin_server.py',
+    'stage_utils.py',
+    'run_plugin_server.bat',
+    'skills\transfer\SKILL.md'
 )
 foreach ($RelativePath in $RequiredFiles) {
-    $FullPath = Join-Path $RepoRoot $RelativePath
+    $FullPath = Join-Path $PluginRoot $RelativePath
     if (-not (Test-Path -LiteralPath $FullPath)) {
-        throw "Required integration file not found: $FullPath"
+        throw "Required plugin file not found: $FullPath"
     }
 }
 
 Push-Location $BridgeRoot
 try {
-    & $Python -c "import mcp; from ez_local_bridge.localsend import LocalBridge; print('EZ Local Bridge imports OK')"
+    & $Python -c "import mcp; from mcp.server import MCPServer; from ez_local_bridge.localsend import LocalBridge; print('MCP SDK and EZ Local Bridge imports OK')"
     if ($LASTEXITCODE -ne 0) {
-        throw 'Bridge dependencies are not importable in its existing Python environment.'
+        throw 'MCP SDK or EZ Local Bridge imports failed in the existing Python environment.'
     }
 }
 finally {
     Pop-Location
 }
 
-Write-Host 'EZ Local Bridge preflight passed.' -ForegroundColor Green
+Push-Location $PluginRoot
+try {
+    & $Python -m py_compile .\plugin_server.py .\stage_utils.py
+    if ($LASTEXITCODE -ne 0) { throw 'Plugin Python syntax check failed.' }
+}
+finally {
+    Pop-Location
+}
+
+Write-Host ''
+Write-Host 'EZ LocalSend preflight passed.' -ForegroundColor Green
 Write-Host "Repository: $RepoRoot"
-Write-Host 'No Bridge files, certificates, device database, or LocalSend installation were modified.'
+Write-Host "Bridge Python: $Python"
+Write-Host 'The preflight did not start another Bridge process, change firewall rules, or send files.'
 
 $Codex = Get-Command codex -ErrorAction SilentlyContinue
 if ($Codex) {
@@ -47,21 +58,15 @@ if ($Codex) {
     if ($LASTEXITCODE -ne 0) {
         throw 'Could not register the local EZ Maker plugin marketplace.'
     }
-    & $Codex.Source plugin add 'ez-local-send@alex-ez-maker'
+    & $Codex.Source plugin marketplace list
     if ($LASTEXITCODE -ne 0) {
-        throw 'Marketplace was registered, but EZ LocalSend plugin installation did not complete.'
-    }
-    & $Codex.Source plugin list --json
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Plugin installation was attempted, but plugin list verification failed.'
+        throw 'Marketplace registration was attempted, but listing verification failed.'
     }
 }
 else {
-    $MarketplaceFile = Join-Path $RepoRoot '.agents\plugins\marketplace.json'
-    $EncodedPath = [uri]::EscapeDataString($MarketplaceFile)
-    $DeepLink = "codex://plugins/ez-local-send?marketplacePath=$EncodedPath"
-    Write-Host 'Codex CLI was not found on PATH. Opening the local plugin page in ChatGPT Desktop.'
-    Start-Process $DeepLink
-    Write-Host 'Review the plugin details and select Install in ChatGPT Desktop.'
+    Write-Host 'Codex CLI not found. The repo marketplace is available from this repository in ChatGPT Desktop.'
 }
-Write-Host 'After installation, restart ChatGPT Desktop and test bridge_status, then discover_devices.'
+
+Write-Host ''
+Write-Host 'Next: restart ChatGPT Desktop, open Plugins > Personal / local marketplace, and install EZ LocalSend.'
+Write-Host 'Then open a new local desktop thread and call bridge_status followed by discover_devices.'

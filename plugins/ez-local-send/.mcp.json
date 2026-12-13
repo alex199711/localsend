@@ -1,10 +1,14 @@
 {
   "mcpServers": {
     "ez-local-bridge": {
-      "command": "cmd.exe",
-      "args": ["/d", "/s", "/c", "call .\\run_plugin_server.bat"],
-      "cwd": ".",
-      "env": {"EZLB_ROOT": "C:\\Tools\\EZ_Local_Bridge_V1.0"}
+      "command": "C:\\Tools\\EZ_Local_Bridge_V1.0\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Tools\\localsend-ez-integration\\plugins\\ez-local-send\\plugin_server.py"
+      ],
+      "cwd": "C:\\Tools\\localsend-ez-integration\\plugins\\ez-local-send",
+      "env": {
+        "EZLB_ROOT": "C:\\Tools\\EZ_Local_Bridge_V1.0"
+      }
     }
   }
 }

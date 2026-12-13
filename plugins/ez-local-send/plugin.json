@@ -1,10 +1,41 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ez-local-send",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Stage, preview and explicitly approve file transfers from ChatGPT Desktop through EZ Local Bridge to LocalSend devices.",
-  "author": {"name": "Alex Huang"},
+  "author": {
+    "name": "Alex Huang"
+  },
   "repository": "https://github.com/alex199711/localsend",
   "license": "Apache-2.0",
-  "keywords": ["localsend", "file-transfer", "windows", "android", "mcp", "ez-maker"]
+  "keywords": [
+    "localsend",
+    "file-transfer",
+    "windows",
+    "android",
+    "mcp",
+    "ez-maker"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/transfer/SKILL.md",
+      "interface": {
+        "displayName": "EZ LocalSend",
+        "shortDescription": "Send files to nearby Windows and Android devices",
+        "longDescription": "A local ChatGPT Desktop plugin that discovers LocalSend devices, stages user-selected files, previews exact transfer details, and sends only after explicit approval and Windows confirmation.",
+        "developerName": "Alex Huang",
+        "category": "Utilities",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/alex199711/localsend",
+        "defaultPrompt": [
+          "Find my nearby LocalSend devices.",
+          "Prepare a file transfer to my Android phone and show me the preview.",
+          "Send the approved files to my selected LocalSend device."
+        ]
+      }
+    }
+  }
 }
