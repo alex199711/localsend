@@ -1,0 +1,29 @@
+name: EZ LocalSend integration tests
+
+on:
+  push:
+    branches:
+      - ez-integration
+  pull_request:
+    branches:
+      - ez-integration
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run staging security tests
+        run: python -m unittest discover -s integrations/ez-local-bridge/tests -v
+      - name: Compile plugin server
+        run: python -m py_compile plugins/ez-local-send/plugin_server.py plugins/ez-local-send/stage_utils.py
+      - name: Validate plugin manifests
+        run: |
+          python -m json.tool .agents/plugins/marketplace.json > /dev/null
+          python -m json.tool plugins/ez-local-send/plugin.json > /dev/null
+          python -m json.tool plugins/ez-local-send/mcp.json > /dev/null
